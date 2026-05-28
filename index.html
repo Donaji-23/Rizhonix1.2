@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#145b38">
+  <meta name="description" content="Panel web de Rizhonix para monitoreo del ciclo autónomo de captación ambiental y riego inteligente.">
+  <title>Rizhonix | Panel de Control Regional</title>
+  <link rel="icon" type="image/png" href="logo-rizhonix.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="logo-rizhonix.png" alt="Rizhonix">
+        <div class="brand-copy">
+          <strong>RIZHONIX</strong>
+          <span>Etapa regional</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Secciones">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span>Dashboard</button>
+        <button class="nav-link" data-page="captacion"><span>💧</span>Ciclo de agua</button>
+        <button class="nav-link" data-page="riego"><span>🌱</span>Riego inteligente</button>
+        <button class="nav-link" data-page="energia"><span>☀</span>Energía</button>
+        <button class="nav-link" data-page="prototipo"><span>▣</span>Prototipo</button>
+        <button class="nav-link" data-page="historial"><span>≡</span>Historial</button>
+      </nav>
+
+      <div class="system-id">
+        <p class="small-label">SISTEMA</p>
+        <strong>Maqueta Regional 01</strong>
+        <div class="online"><i></i><span>En operación</span></div>
+        <p class="tiny">Tierra Blanca, Veracruz</p>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Abrir menú">☰</button>
+      <div>
+        <p class="eyebrow">RIZHONIX · CONTROL WEB DEL PROTOTIPO</p>
+        <h1 id="screenTitle">Panel general</h1>
+      </div>
+      <div class="top-status">
+        <div class="update">
+          <small>Última actualización</small>
+          <strong id="lastUpdate">--:--:--</strong>
+        </div>
+        <span class="connection"><i></i> Sistema conectado</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- PANEL GENERAL -->
+      <section class="screen active" id="dashboard">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">OPERACIÓN AUTÓNOMA</p>
+            <h2>Captación ambiental y riego con energía solar</h2>
+            <p>El condensador es la única fuente de agua del sistema. El depósito almacena hasta <strong>20 litros</strong> y detiene automáticamente la captación cuando se llena.</p>
+          </div>
+          <div class="hero-specs">
+            <div><strong>20 L</strong><span>capacidad máxima</span></div>
+            <div><strong>≈ 12 h</strong><span>tiempo por ciclo</span></div>
+            <div><strong>2 × 12 V</strong><span>baterías instaladas</span></div>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric blue">
+            <p>Agua almacenada</p>
+            <strong><span id="waterLiters">12.6</span> L</strong>
+            <small id="tankPercent">63% del depósito</small>
+          </article>
+          <article class="metric green">
+            <p>Captación ambiental</p>
+            <strong id="captureState">ACTIVA</strong>
+            <small>Rendimiento: ≈ 20 L / 12 h</small>
+          </article>
+          <article class="metric soil">
+            <p>Humedad del suelo</p>
+            <strong><span id="soilHumidity">48</span>%</strong>
+            <small id="soilLabel">Nivel adecuado</small>
+          </article>
+          <article class="metric yellow">
+            <p>Sistema eléctrico</p>
+            <strong id="energyState">ESTABLE</strong>
+            <small>Panel solar + baterías 12 V</small>
+          </article>
+        </div>
+
+        <div class="dashboard-panels">
+          <article class="card water-card">
+            <div class="card-head">
+              <div>
+                <p class="small-label">DEPÓSITO ÚNICO DEL CONDENSADOR</p>
+                <h3>Ciclo actual de llenado</h3>
+              </div>
+              <span id="cycleBadge" class="badge active">Captando</span>
+            </div>
+            <div class="tank-visual">
+              <div class="tank-shell">
+                <div class="tank-scale">
+                  <span>20 L</span><span>15 L</span><span>10 L</span><span>5 L</span>
+                </div>
+                <div class="tank-water" id="tankWater"><div class="wave"></div></div>
+                <div class="tank-number"><strong id="tankCenter">12.6 L</strong><small>de 20 L</small></div>
+              </div>
+              <div class="tank-details">
+                <div><span>Fuente de agua</span><strong>Captación ambiental</strong></div>
+                <div><span>Entrada de red hidráulica</span><strong class="no">No requerida</strong></div>
+                <div><span>Tasa estimada</span><strong>1.67 L/h</strong></div>
+                <div><span>Paro automático</span><strong id="levelSwitch">Sensor listo</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card flow-card">
+            <div class="card-head">
+              <div>
+                <p class="small-label">FLUJO DEL SISTEMA</p>
+                <h3>Visualización de funcionamiento</h3>
+              </div>
+              <button class="outline-btn" id="accelerateBtn">Acelerar ciclo</button>
+            </div>
+            <div class="flow">
+              <div class="flow-node running" id="solarNode"><span>☀</span><strong>Panel solar</strong><small>Alimentando</small></div>
+              <div class="connector running"></div>
+              <div class="flow-node running" id="converterNode"><span>⚡</span><strong>Conversor</strong><small>DC → AC</small></div>
+              <div class="connector running" id="captureConnector"></div>
+              <div class="flow-node running" id="captureNode"><span>☁</span><strong>Condensador</strong><small id="condenserText">Captando</small></div>
+              <div class="connector running" id="tankConnector"></div>
+              <div class="flow-node water-node" id="depositNode"><span>💧</span><strong>Depósito</strong><small id="depositText">12.6 L</small></div>
+            </div>
+            <div class="flow-footer">
+              <div class="pulse-dot" id="systemPulse"></div>
+              <p id="operationMessage">El condensador está extrayendo humedad ambiental y almacenando agua.</p>
+            </div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="card-head">
+              <div>
+                <p class="small-label">COMPORTAMIENTO</p>
+                <h3>Agua almacenada durante el ciclo</h3>
+              </div>
+              <span class="caption">máx. 20 L</span>
+            </div>
+            <svg class="chart" viewBox="0 0 640 240" aria-label="Agua almacenada">
+              <defs>
+                <linearGradient id="blueFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1385c9" stop-opacity=".23"/>
+                  <stop offset="1" stop-color="#1385c9" stop-opacity=".02"/>
+                </linearGradient>
+              </defs>
+              <g class="grid">
+                <line x1="50" y1="28" x2="615" y2="28"/><text x="10" y="32">20</text>
+                <line x1="50" y1="80" x2="615" y2="80"/><text x="10" y="84">15</text>
+                <line x1="50" y1="132" x2="615" y2="132"/><text x="10" y="136">10</text>
+                <line x1="50" y1="184" x2="615" y2="184"/><text x="18" y="188">5</text>
+              </g>
+              <path id="waterArea" class="area" d=""></path>
+              <polyline id="waterLine" class="line" points=""></polyline>
+              <g class="x-axis">
+                <text x="50" y="222">0 h</text>
+                <text x="230" y="222">4 h</text>
+                <text x="408" y="222">8 h</text>
+                <text x="584" y="222">12 h</text>
+              </g>
+            </svg>
+          </article>
+
+          <article class="card control-card">
+            <p class="small-label">ACCIONES DE PRESENTACIÓN</p>
+            <h3>Control del ciclo</h3>
+            <button class="primary-btn" id="waterNowBtn">Iniciar riego</button>
+            <button class="secondary-btn" id="resetBtn">Reiniciar ciclo</button>
+            <div class="control-note">
+              <strong id="valveStatus">Válvulas cerradas</strong>
+              <span id="controlDetail">El agua se conserva en el depósito.</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- CAPTACION -->
+      <section class="screen" id="captacion">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">MÓDULO PRINCIPAL</p>
+            <h2>Ciclo de captación ambiental</h2>
+            <p>Seguimiento del depósito único del condensador y del paro automático.</p>
+          </div>
+        </div>
+
+        <div class="cycle-layout">
+          <article class="card cycle-steps">
+            <h3>Ciclo de operación</h3>
+            <ol>
+              <li class="active"><strong>Aire húmedo</strong><span>El ventilador impulsa aire hacia el módulo.</span></li>
+              <li class="active"><strong>Condensación</strong><span>El frigobar modificado convierte vapor en agua.</span></li>
+              <li class="active"><strong>Almacenamiento</strong><span>El agua se acumula en el depósito de 20 L.</span></li>
+              <li id="stepStop"><strong>Nivel máximo</strong><span>Al llegar a 20 L, el sistema detiene la captación.</span></li>
+              <li id="stepRestart"><strong>Nuevo ciclo</strong><span>Al utilizar agua, la captación se reactiva.</span></li>
+            </ol>
+          </article>
+
+          <article class="card large-tank">
+            <div class="card-head">
+              <h3>Depósito del condensador</h3>
+              <span id="captureLargeBadge" class="badge active">Captando</span>
+            </div>
+            <div class="horizontal-gauge">
+              <div class="gauge-fill" id="gaugeFill"></div>
+              <strong id="gaugeLabel">12.6 L / 20 L</strong>
+            </div>
+            <div class="reading-grid">
+              <div><span>Humedad ambiental</span><strong id="ambientHumidity">74%</strong></div>
+              <div><span>Temperatura</span><strong id="temperature">27.8 °C</strong></div>
+              <div><span>Producción estimada</span><strong>1.67 L/h</strong></div>
+              <div><span>Tiempo para llenar</span><strong id="timeRemaining">4 h 26 min</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card statement">
+          <span class="statement-icon">✓</span>
+          <div>
+            <h3>Dato clave para defensa</h3>
+            <p>El condensador es la única fuente de agua del prototipo. En pruebas, produce aproximadamente <strong>20 litros cada 12 horas</strong>; cuando el depósito se llena, el sistema se detiene automáticamente.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- RIEGO -->
+      <section class="screen" id="riego">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">USO DEL AGUA CAPTADA</p>
+            <h2>Riego inteligente por goteo</h2>
+            <p>El agua almacenada se aplica solamente cuando el cultivo lo necesita.</p>
+          </div>
+          <button class="primary-btn narrow" id="manualIrrigationBtn">Activar riego manual</button>
+        </div>
+
+        <div class="irrigation-grid">
+          <article class="card">
+            <div class="card-head"><h3>Humedad del suelo</h3><span id="irrigationBadge" class="badge waiting">En espera</span></div>
+            <div class="soil-reading"><strong id="soilBig">48%</strong><span>Umbral de activación: 44%</span></div>
+            <div class="soil-bar"><div id="soilBar"></div></div>
+            <p class="muted-text" id="soilRecommendation">El suelo mantiene humedad suficiente. Riego no requerido.</p>
+          </article>
+          <article class="card">
+            <h3>Consumo desde el depósito</h3>
+            <div class="usage">
+              <div><span>Agua disponible</span><strong id="availableForIrrigation">12.6 L</strong></div>
+              <div><span>Consumo del último riego</span><strong id="lastUsage">0.0 L</strong></div>
+              <div><span>Bomba de agua</span><strong id="pumpStatus">Apagada</strong></div>
+              <div><span>Electroválvulas</span><strong id="valvesStatus">Cerradas</strong></div>
+            </div>
+          </article>
+          <article class="card irrigation-animation">
+            <h3>Línea de goteo</h3>
+            <div class="crop-row" id="cropRow">
+              <div class="plant"><span>🌱</span><i></i></div>
+              <div class="plant"><span>🌿</span><i></i></div>
+              <div class="plant"><span>🌱</span><i></i></div>
+              <div class="plant"><span>🌿</span><i></i></div>
+            </div>
+            <p id="dripMessage">Sistema listo para distribuir agua captada.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ENERGIA -->
+      <section class="screen" id="energia">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">ALIMENTACIÓN ELÉCTRICA</p>
+            <h2>Panel solar, baterías y conversor</h2>
+            <p>El conversor alimenta el frigobar modificado utilizado como condensador.</p>
+          </div>
+        </div>
+        <div class="energy-grid">
+          <article class="card energy-main">
+            <h3>Ruta de energía</h3>
+            <div class="energy-flow">
+              <div class="energy-unit active"><span>☀</span><strong>Panel solar real</strong><small>Generación activa</small></div>
+              <div class="energy-arrow"></div>
+              <div class="energy-unit active"><span>🔋</span><strong>Baterías</strong><small>2 unidades · 12 V</small></div>
+              <div class="energy-arrow"></div>
+              <div class="energy-unit active" id="converterEnergyUnit"><span>⚡</span><strong>Conversor</strong><small id="converterStatus">Encendido</small></div>
+              <div class="energy-arrow"></div>
+              <div class="energy-unit active" id="fridgeEnergyUnit"><span>❄</span><strong>Frigobar mod.</strong><small id="fridgeStatus">Captando agua</small></div>
+            </div>
+          </article>
+          <article class="card batteries">
+            <h3>Estado de respaldo</h3>
+            <div class="battery">
+              <p>Batería 1 · 12 V</p>
+              <strong id="batteryOne">92%</strong>
+              <div><i id="batteryOneBar" style="width:92%"></i></div>
+            </div>
+            <div class="battery">
+              <p>Batería 2 · 12 V</p>
+              <strong id="batteryTwo">90%</strong>
+              <div><i id="batteryTwoBar" style="width:90%"></i></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PROTOTIPO -->
+      <section class="screen" id="prototipo">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">MAQUETA REGIONAL</p>
+            <h2>Prototipo armable y desarmable</h2>
+            <p>Distribución física propuesta para exposición ante el jurado.</p>
+          </div>
+        </div>
+        <article class="card prototype">
+          <img src="maqueta-rizhonix.png" alt="Diseño del prototipo Rizhonix con panel solar, condensador, tanque, control y riego">
+          <div class="prototype-data">
+            <h3>Componentes visibles</h3>
+            <ul>
+              <li>Panel solar real.</li>
+              <li>Módulo captador con frigobar modificado.</li>
+              <li>Depósito único de agua: 20 L.</li>
+              <li>Caja de control ESP32 y sensores.</li>
+              <li>Dos baterías originales de 12 V.</li>
+              <li>Conversor para alimentar el condensador.</li>
+              <li>Sistema de riego por goteo.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- HISTORIAL -->
+      <section class="screen" id="historial">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">REGISTRO OPERATIVO</p>
+            <h2>Historial de eventos</h2>
+            <p>Los eventos cambian conforme avanza el ciclo de operación.</p>
+          </div>
+          <button class="outline-btn" id="clearEventsBtn">Limpiar eventos</button>
+        </div>
+        <article class="card log-card">
+          <table class="log-table">
+            <thead><tr><th>Hora</th><th>Módulo</th><th>Evento</th><th>Estado</th></tr></thead>
+            <tbody id="eventRows"></tbody>
+          </table>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
